@@ -1,0 +1,25 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        # Ad-hoc imza: Developer ID olmadan Apple Silicon'da çalışması için gerekli; notarize değil.
+        run: |
+          xcodebuild build -scheme HeadsUp -configuration Release -destination 'platform=macOS' \
+            -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
+      - name: Zip
+        run: ditto -c -k --keepParent build/Build/Products/Release/HeadsUp.app "HeadsUp-${GITHUB_REF_NAME}.zip"
+      - name: Release notes
+        # Only this version's section of CHANGELOG.md.
+        run: awk -v tag="## $GITHUB_REF_NAME" '$0 == tag {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "HeadsUp-${GITHUB_REF_NAME}.zip" --title "$GITHUB_REF_NAME" --notes-file notes.md
