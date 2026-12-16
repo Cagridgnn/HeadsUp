@@ -89,8 +89,17 @@ struct PostureMonitorTests {
         m.onAlert = { alerts += 1 }
         for s in 1...60 { m.record(pitch: -20, at: t0 + TimeInterval(s), idle: TimeInterval(s)) }  // kalktı
         #expect(alerts == 0)
-        #expect(m.slouchMinutes(on: t0) < 0.2)
+        #expect(m.slouchMinutes(on: t0) == 0)
         m.record(pitch: -20, at: t0 + 61, idle: 0)    // döndü, hâlâ kambur
+        #expect(alerts == 1)
+    }
+
+    @Test func readingWithoutInputStillAlerts() {
+        let m = makeMonitor()
+        var alerts = 0
+        m.onAlert = { alerts += 1 }
+        m.record(pitch: -20, at: t0 + 1, idle: 0)     // kamburken bir kez kaydırdı
+        for s in 2...25 { m.record(pitch: -20, at: t0 + TimeInterval(s), idle: TimeInterval(s - 1)) }  // 24 s okuyor
         #expect(alerts == 1)
     }
 

@@ -15,8 +15,8 @@ final class PostureMonitor {
     static let maxGap: TimeInterval = 3
     /// Sınır çevresindeki titreme sayacı sıfırlamasın: ancak bu kadar dik kalınca sıfırlanır.
     static let uprightGrace: TimeInterval = 5
-    /// Klavye/fare bundan uzun süredir boştaysa kullanıcı Mac başında sayılmaz (ayağa kalktı, uzaklaştı).
-    static let awayAfterIdle: TimeInterval = 10
+    /// Klavye/fare bundan uzun süredir boştaysa kullanıcı Mac başında sayılmaz (okurken de pay kalsın).
+    static let awayAfterIdle: TimeInterval = 60
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored var onAlert: () -> Void = {}
@@ -51,9 +51,15 @@ final class PostureMonitor {
 
     /// `idle`: son klavye/fare hareketinden bu yana geçen süre.
     func record(pitch newPitch: Double, at now: Date = .now, idle: TimeInterval = 0) {
-        let atMac = idle < Self.awayAfterIdle
-        // Önceki örnekten bu yana geçen süre, önceki duruma aittir. Mac başında değilken sayılmaz.
-        if atMac, isSlouching, let lastSample {
+        // Kamburluk başladıktan sonra Mac'e dokunulmadıysa büyük ihtimalle ayağa kalktı:
+        // son tuş masada, eğilme ayakta. Bu durumda ne uyarılır ne sayılır.
+        let lastInput = now.addingTimeInterval(-idle)
+        func usedMac(since start: Date?) -> Bool {
+            guard let start, idle < Self.awayAfterIdle else { return false }
+            return lastInput >= start
+        }
+        // Önceki örnekten bu yana geçen süre, önceki duruma aittir.
+        if isSlouching, usedMac(since: slouchStart), let lastSample {
             let gap = now.timeIntervalSince(lastSample)
             if gap > 0, gap <= Self.maxGap { slouchLog[Self.dayKey(now), default: 0] += gap }
         }
@@ -68,8 +74,8 @@ final class PostureMonitor {
         uprightSince = nil
         let start = slouchStart ?? now
         slouchStart = start
-        // Ayaktayken uyarma; süre dolduysa kullanıcı Mac'e dönüp hâlâ kamburken uyar.
-        if !alerted, atMac, now.timeIntervalSince(start) >= Self.alertDelay {
+        // Süre dolduysa ama ayaktaysa bekle; Mac'e kambur dönüp dokunduğu an uyar.
+        if !alerted, usedMac(since: start), now.timeIntervalSince(start) >= Self.alertDelay {
             alerted = true
             onAlert()
         }
