@@ -20,6 +20,7 @@ The interface is in Turkish.
 - Minutes spent slouching today, plus a chart of the last 7 days.
 - A stats window with slouching minutes per hour for any day, and per day for the last week or month.
 - No warnings when you stand up: HeadsUp only counts slouching while you use the Mac.
+- Optional launch at login.
 - Tracking pauses when you take the AirPods out or they disconnect.
 
 HeadsUp only sees how far your head tilts, not your back. If you slouch while your eyes stay on the screen, your head moves only a little, so lower the limit if warnings come too late.

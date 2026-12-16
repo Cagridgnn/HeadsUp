@@ -1,3 +1,8 @@
+## v0.2.1
+
+- New "Mac açılınca başlat" switch in the menu, so HeadsUp opens automatically when you log in.
+- README now shows the menu and the stats window.
+
 ## v0.2.0
 
 - New stats window: slouching minutes per hour for any day, and per day for the last week or month. Hover a bar for details. Hourly data starts with this version.
