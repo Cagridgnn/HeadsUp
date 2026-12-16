@@ -1,9 +1,12 @@
 import Charts
+import ServiceManagement
 import SwiftUI
 
 struct PostureView: View {
     @Bindable var monitor: PostureMonitor
     @State private var notificationsDenied = false
+    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var loginError: String?
     @Environment(\.openWindow) private var openWindow
 
     private enum Status { case paused, uncalibrated, upright, slouching }
@@ -30,6 +33,7 @@ struct PostureView: View {
             calibrateButton
             sensitivity
             stats
+            loginToggle
             Divider()
             HStack {
                 // Menü çubuğu uygulamasında pencere arkada açılabiliyor; önce öne al.
@@ -47,7 +51,10 @@ struct PostureView: View {
         .padding(16)
         .frame(width: 260)
         // Panel her açıldığında yeniden bakılır; kullanıcı Ayarlar'dan açıp dönebilir.
-        .task { notificationsDenied = await Notifier.isDenied() }
+        .task {
+            notificationsDenied = await Notifier.isDenied()
+            launchAtLogin = SMAppService.mainApp.status == .enabled  // Ayarlar'dan kapatılmış olabilir
+        }
     }
 
     private var notificationsWarning: some View {
@@ -125,6 +132,31 @@ struct PostureView: View {
             Slider(value: $monitor.threshold, in: 4...25, step: 1)
                 .controlSize(.small)
                 .accessibilityLabel("Uyarı sınırı, derece")
+        }
+    }
+
+    private var loginToggle: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Toggle("Mac açılınca başlat", isOn: $launchAtLogin)
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .font(.caption)
+                .onChange(of: launchAtLogin) { _, enabled in setLaunchAtLogin(enabled) }
+            if let loginError {
+                Text(loginError).font(.caption2).foregroundStyle(.red)
+            }
+        }
+    }
+
+    private func setLaunchAtLogin(_ enabled: Bool) {
+        let service = SMAppService.mainApp
+        guard enabled != (service.status == .enabled) else { return }
+        do {
+            if enabled { try service.register() } else { try service.unregister() }
+            loginError = nil
+        } catch {
+            loginError = error.localizedDescription
+            launchAtLogin = service.status == .enabled
         }
     }
 
