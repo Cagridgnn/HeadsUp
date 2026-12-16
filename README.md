@@ -4,6 +4,12 @@
 
 A macOS menu bar app that warns you when you slouch, using AirPods head tracking.
 
+<img src="docs/demo.gif" width="284" alt="HeadsUp menu: a green figure with the text Dik (upright) turns into an orange figure with the text Kambur (slouching) when the head drops 14° below the calibrated angle. Below are the calibrate button, the warning-limit slider and a 7-day bar chart of slouching minutes.">
+
+<img src="docs/stats.png" width="584" alt="HeadsUp stats window: a bar chart of slouching minutes for each hour of today, worst between 16:00 and 17:00.">
+
+The screenshots use sample data.
+
 The interface is in Turkish.
 
 ## Features
