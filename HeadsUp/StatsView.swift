@@ -27,7 +27,9 @@ struct StatsView: View {
 
     var body: some View {
         let bars = bars
-        let total = bars.reduce(0) { $0 + $1.minutes }
+        // Gün görünümünde toplam günlük kayıttan: saatlik kayıt sonradan başladığı için eksik olabilir.
+        let total = range == .day ? monitor.slouchMinutes(on: day) : bars.reduce(0) { $0 + $1.minutes }
+        let hoursMissing = range == .day && total - bars.reduce(0) { $0 + $1.minutes } >= 1
         VStack(alignment: .leading, spacing: 16) {
             Picker("Aralık", selection: $range) {
                 ForEach(Range.allCases, id: \.self) { Text($0.rawValue) }
@@ -53,6 +55,13 @@ struct StatsView: View {
             .chartXAxis { xAxis }
             .frame(height: 220)
             .accessibilityLabel(range == .day ? "Saatlere göre kambur dakikalar" : "Günlere göre kambur dakikalar")
+
+            if hoursMissing {
+                Label("Saat dağılımı 16 Aralık'tan itibaren tutuluyor; bu günün bir kısmı sadece toplamda var.",
+                      systemImage: "info.circle")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
 
             Text(selectionText(bars: bars) ?? "Bir çubuğun üstüne gel, ayrıntısı burada görünür.")
                 .font(.callout)
@@ -126,7 +135,7 @@ struct StatsView: View {
 
     private func hourRange(_ start: Date) -> String {
         let end = calendar.date(byAdding: .hour, value: 1, to: start)!
-        let f = Date.FormatStyle().hour(.twoDigits(amPM: .omitted)).minute()
+        let f = Date.FormatStyle().hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)
         return "\(start.formatted(f))–\(end.formatted(f))"
     }
 
