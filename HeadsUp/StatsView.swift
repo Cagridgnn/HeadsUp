@@ -57,7 +57,7 @@ struct StatsView: View {
             .accessibilityLabel(range == .day ? "Saatlere göre kambur dakikalar" : "Günlere göre kambur dakikalar")
 
             if hoursMissing {
-                Label("Saat dağılımı 16 Aralık'tan itibaren tutuluyor; bu günün bir kısmı sadece toplamda var.",
+                Label("Saat dağılımı bu sürümle tutulmaya başladı; bu günün bir kısmı sadece toplamda var.",
                       systemImage: "info.circle")
                     .font(.caption)
                     .foregroundStyle(.secondary)
