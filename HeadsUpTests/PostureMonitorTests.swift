@@ -29,7 +29,7 @@ struct PostureMonitorTests {
 
     @Test func smallDipIsNotSlouching() {
         let m = makeMonitor()
-        m.record(pitch: -10, at: t0 + 1)
+        m.record(pitch: -5, at: t0 + 1)
         #expect(!m.isSlouching)
     }
 

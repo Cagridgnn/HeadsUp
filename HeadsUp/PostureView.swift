@@ -2,7 +2,7 @@ import Charts
 import SwiftUI
 
 struct PostureView: View {
-    let monitor: PostureMonitor
+    @Bindable var monitor: PostureMonitor
 
     private enum Status { case paused, uncalibrated, upright, slouching }
 
@@ -25,6 +25,7 @@ struct PostureView: View {
         VStack(spacing: 14) {
             hero
             calibrateButton
+            sensitivity
             stats
             Divider()
             HStack {
@@ -85,6 +86,22 @@ struct PostureView: View {
         .tint(status == .uncalibrated ? .accentColor : .secondary)
         .disabled(monitor.pitch == nil)
         .help("Dik otururken bas; bu açı taban olur.")
+    }
+
+    /// Kambur sayılmak için tabanın kaç derece altına inmek gerek. Küçük = daha hassas.
+    private var sensitivity: some View {
+        VStack(spacing: 2) {
+            HStack {
+                Text("Uyarı sınırı")
+                Spacer()
+                Text("\(Int(monitor.threshold))°").monospacedDigit()
+            }
+            .font(.caption)
+            .foregroundStyle(.primary.opacity(0.75))
+            Slider(value: $monitor.threshold, in: 4...25, step: 1)
+                .controlSize(.small)
+                .accessibilityLabel("Uyarı sınırı, derece")
+        }
     }
 
     private var stats: some View {

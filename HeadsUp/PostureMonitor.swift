@@ -33,7 +33,7 @@ final class PostureMonitor {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         baseline = defaults.object(forKey: Key.baseline) as? Double
-        threshold = defaults.object(forKey: Key.threshold) as? Double ?? 15
+        threshold = defaults.object(forKey: Key.threshold) as? Double ?? 10
         slouchLog = defaults.dictionary(forKey: Key.log) as? [String: TimeInterval] ?? [:]
     }
 
