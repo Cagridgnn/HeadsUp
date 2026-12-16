@@ -112,6 +112,16 @@ struct PostureMonitorTests {
         #expect(alerts == 0)
     }
 
+    @Test func slouchTimeIsAlsoLoggedPerHour() {
+        let m = makeMonitor()
+        feed(m, pitch: -20, from: 1, to: 121)         // 2 dk kambur
+        let hours = m.hourlyMinutes(on: t0)
+        #expect(hours.count == 24)
+        #expect(hours.reduce(0) { $0 + $1.minutes } == 2)
+        #expect(hours.first { Calendar.current.isDate($0.hour, equalTo: t0, toGranularity: .hour) }?.minutes == 2)
+        #expect(PostureMonitor(defaults: defaults).hourlyMinutes(on: t0).reduce(0) { $0 + $1.minutes } == 2)
+    }
+
     @Test func baselinePersists() {
         let m = makeMonitor()
         m.record(pitch: 5, at: t0 + 1)

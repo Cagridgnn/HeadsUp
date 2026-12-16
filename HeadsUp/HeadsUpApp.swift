@@ -24,6 +24,11 @@ struct HeadsUpApp: App {
             Image(nsImage: Self.icon(for: monitor))
         }
         .menuBarExtraStyle(.window)
+
+        Window("İstatistikler", id: "stats") {
+            StatsView(monitor: monitor)
+        }
+        .windowResizability(.contentSize)
     }
 
     /// Menü çubuğu ikonları normalde tek renk (template); renk için template'i kapatıyoruz.

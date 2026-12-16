@@ -1,0 +1,153 @@
+import Charts
+import SwiftUI
+
+/// Ayrıntılı geçmiş: bir günün saatleri ya da son 7/30 gün.
+struct StatsView: View {
+    let monitor: PostureMonitor
+
+    private enum Range: String, CaseIterable { case day = "Gün", week = "Hafta", month = "Ay" }
+
+    @State private var range = Range.day
+    @State private var day = Date.now
+    @State private var selected: Date?
+
+    private var calendar: Calendar { .current }
+    private var isToday: Bool { calendar.isDateInToday(day) }
+
+    /// Çubuk, tarih ve dakika; seçili aralığa göre saatlik ya da günlük.
+    private var bars: [(date: Date, minutes: Double)] {
+        switch range {
+        case .day: monitor.hourlyMinutes(on: day).map { ($0.hour, $0.minutes) }
+        case .week: monitor.recentDays(7, endingAt: .now)
+        case .month: monitor.recentDays(30, endingAt: .now)
+        }
+    }
+
+    private var unit: Calendar.Component { range == .day ? .hour : .day }
+
+    var body: some View {
+        let bars = bars
+        let total = bars.reduce(0) { $0 + $1.minutes }
+        VStack(alignment: .leading, spacing: 16) {
+            Picker("Aralık", selection: $range) {
+                ForEach(Range.allCases, id: \.self) { Text($0.rawValue) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+
+            header(total: total, bars: bars)
+
+            Chart(bars, id: \.date) { bar in
+                BarMark(x: .value("Zaman", bar.date, unit: unit), y: .value("Dakika", bar.minutes))
+                    .foregroundStyle(isSelected(bar.date) || selected == nil ? Color.orange : .orange.opacity(0.35))
+                    .cornerRadius(3)
+            }
+            .chartXSelection(value: $selected)
+            .chartYScale(domain: 0...max(range == .day ? 10 : 30, bars.map(\.minutes).max() ?? 0))
+            .chartYAxis {
+                AxisMarks(position: .leading) { value in
+                    AxisGridLine()
+                    AxisValueLabel { if let m = value.as(Double.self) { Text("\(Int(m)) dk") } }
+                }
+            }
+            .chartXAxis { xAxis }
+            .frame(height: 220)
+            .accessibilityLabel(range == .day ? "Saatlere göre kambur dakikalar" : "Günlere göre kambur dakikalar")
+
+            Text(selectionText(bars: bars) ?? "Bir çubuğun üstüne gel, ayrıntısı burada görünür.")
+                .font(.callout)
+                .foregroundStyle(selected == nil ? .secondary : .primary)
+                .monospacedDigit()
+        }
+        .padding(20)
+        .frame(width: 560)
+        .onChange(of: range) { selected = nil }
+        .onChange(of: day) { selected = nil }
+    }
+
+    @ViewBuilder
+    private func header(total: Double, bars: [(date: Date, minutes: Double)]) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.title2.weight(.semibold))
+                Text(summary(total: total, bars: bars))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+            Spacer()
+            if range == .day {
+                HStack(spacing: 4) {
+                    Button { shiftDay(-1) } label: { Image(systemName: "chevron.left") }
+                        .help("Önceki gün")
+                    Button("Bugün") { day = .now }.disabled(isToday)
+                    Button { shiftDay(1) } label: { Image(systemName: "chevron.right") }
+                        .disabled(isToday)
+                        .help("Sonraki gün")
+                }
+                .controlSize(.small)
+            }
+        }
+    }
+
+    private var title: String {
+        switch range {
+        case .day: isToday ? "Bugün" : day.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        case .week: "Son 7 gün"
+        case .month: "Son 30 gün"
+        }
+    }
+
+    private func summary(total: Double, bars: [(date: Date, minutes: Double)]) -> String {
+        let totalText = "Toplam \(Int(total.rounded())) dk kambur"
+        if range == .day {
+            guard let worst = bars.max(by: { $0.minutes < $1.minutes }), worst.minutes >= 1 else { return totalText }
+            return "\(totalText) · en kötü saat \(hourRange(worst.date))"
+        }
+        return "\(totalText) · günde ortalama \(Int((total / Double(bars.count)).rounded())) dk"
+    }
+
+    private func selectionText(bars: [(date: Date, minutes: Double)]) -> String? {
+        guard let selected, let bar = bars.first(where: { isSelected($0.date, selected) }) else { return nil }
+        let minutes = Int(bar.minutes.rounded())
+        return range == .day
+            ? "\(hourRange(bar.date)) arası · \(minutes) dk kambur"
+            : "\(bar.date.formatted(.dateTime.weekday(.wide).day().month(.wide))) · \(minutes) dk kambur"
+    }
+
+    private func isSelected(_ date: Date) -> Bool {
+        guard let selected else { return false }
+        return isSelected(date, selected)
+    }
+
+    private func isSelected(_ date: Date, _ selected: Date) -> Bool {
+        calendar.isDate(date, equalTo: selected, toGranularity: unit)
+    }
+
+    private func hourRange(_ start: Date) -> String {
+        let end = calendar.date(byAdding: .hour, value: 1, to: start)!
+        let f = Date.FormatStyle().hour(.twoDigits(amPM: .omitted)).minute()
+        return "\(start.formatted(f))–\(end.formatted(f))"
+    }
+
+    private func shiftDay(_ days: Int) {
+        day = calendar.date(byAdding: .day, value: days, to: day)!
+    }
+
+    private var xAxis: some AxisContent {
+        switch range {
+        case .day:
+            AxisMarks(values: .stride(by: .hour, count: 3)) {
+                AxisValueLabel(format: .dateTime.hour(.twoDigits(amPM: .omitted)))
+            }
+        case .week:
+            AxisMarks(values: .stride(by: .day)) {
+                AxisValueLabel(format: .dateTime.weekday(.abbreviated), centered: true)
+            }
+        case .month:
+            AxisMarks(values: .stride(by: .day, count: 5)) {
+                AxisValueLabel(format: .dateTime.day().month(.abbreviated))
+            }
+        }
+    }
+}

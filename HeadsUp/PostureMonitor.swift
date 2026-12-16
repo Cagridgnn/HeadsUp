@@ -7,6 +7,7 @@ import Observation
 final class PostureMonitor {
     private enum Key {
         static let baseline = "baselinePitch", threshold = "thresholdDegrees", log = "slouchLog"
+        static let hourLog = "slouchHourLog"
     }
 
     /// Bu kadar süre kesintisiz kambur kalınca uyarı.
@@ -27,6 +28,9 @@ final class PostureMonitor {
     var threshold: Double { didSet { defaults.set(threshold, forKey: Key.threshold) } }
     /// "yyyy-MM-dd" → o gün kambur geçen saniye.
     private(set) var slouchLog: [String: TimeInterval] { didSet { defaults.set(slouchLog, forKey: Key.log) } }
+    /// "yyyy-MM-dd HH" → o saatte kambur geçen saniye. Saatlik kayıt 0.2'de başladı; öncesinin saatleri yok.
+    /// shortcut: günde 24 anahtar, yıllar boyu UserDefaults'ta tutulur; çok büyürse eski saatleri budamak gerekir.
+    private(set) var slouchHourLog: [String: TimeInterval] { didSet { defaults.set(slouchHourLog, forKey: Key.hourLog) } }
 
     private(set) var pitch: Double?          // nil = veri yok (AirPods takılı değil)
     private(set) var isConnected = false
@@ -40,6 +44,7 @@ final class PostureMonitor {
         baseline = defaults.object(forKey: Key.baseline) as? Double
         threshold = defaults.object(forKey: Key.threshold) as? Double ?? 10
         slouchLog = defaults.dictionary(forKey: Key.log) as? [String: TimeInterval] ?? [:]
+        slouchHourLog = defaults.dictionary(forKey: Key.hourLog) as? [String: TimeInterval] ?? [:]
     }
 
     var isSlouching: Bool {
@@ -61,7 +66,10 @@ final class PostureMonitor {
         // Önceki örnekten bu yana geçen süre, önceki duruma aittir.
         if isSlouching, usedMac(since: slouchStart), let lastSample {
             let gap = now.timeIntervalSince(lastSample)
-            if gap > 0, gap <= Self.maxGap { slouchLog[Self.dayKey(now), default: 0] += gap }
+            if gap > 0, gap <= Self.maxGap {
+                slouchLog[Self.dayKey(now), default: 0] += gap
+                slouchHourLog[Self.hourKey(now), default: 0] += gap
+            }
         }
         pitch = newPitch
         lastSample = now
@@ -102,6 +110,24 @@ final class PostureMonitor {
             return (day, slouchMinutes(on: day))
         }
     }
+
+    /// Verilen günün 24 saati, her biri o saatin başlangıcı ve kambur dakikası.
+    func hourlyMinutes(on date: Date) -> [(hour: Date, minutes: Double)] {
+        let start = Calendar.current.startOfDay(for: date)
+        return (0..<24).map { h in
+            let hour = Calendar.current.date(byAdding: .hour, value: h, to: start)!
+            return (hour, (slouchHourLog[Self.hourKey(hour)] ?? 0) / 60)
+        }
+    }
+
+    private static let hourFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd HH"
+        return f
+    }()
+
+    static func hourKey(_ date: Date) -> String { hourFormatter.string(from: date) }
 
     private static let formatter: DateFormatter = {
         let f = DateFormatter()

@@ -4,6 +4,7 @@ import SwiftUI
 struct PostureView: View {
     @Bindable var monitor: PostureMonitor
     @State private var notificationsDenied = false
+    @Environment(\.openWindow) private var openWindow
 
     private enum Status { case paused, uncalibrated, upright, slouching }
 
@@ -31,6 +32,11 @@ struct PostureView: View {
             stats
             Divider()
             HStack {
+                // Menü çubuğu uygulamasında pencere arkada açılabiliyor; önce öne al.
+                Button {
+                    NSApp.activate()
+                    openWindow(id: "stats")
+                } label: { Label("İstatistikler", systemImage: "chart.bar.xaxis") }
                 Spacer()
                 Button { NSApplication.shared.terminate(nil) } label: { Label("Çıkış", systemImage: "power") }
             }
