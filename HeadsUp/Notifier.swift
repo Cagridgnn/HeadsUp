@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import UserNotifications
 
 enum Notifier {
@@ -6,6 +6,16 @@ enum Notifier {
 
     static func requestPermission() {
         center.requestAuthorization(options: [.alert, .sound]) { _, _ in }
+    }
+
+    /// İzin reddedildiyse macOS bildirimi sessizce yutar; panelde uyarmak için.
+    static func isDenied() async -> Bool {
+        await center.notificationSettings().authorizationStatus == .denied
+    }
+
+    static func openSettings() {
+        let id = Bundle.main.bundleIdentifier ?? ""
+        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(id)")!)
     }
 
     static func slouchAlert() {

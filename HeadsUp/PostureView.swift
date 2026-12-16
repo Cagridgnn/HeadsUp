@@ -3,6 +3,7 @@ import SwiftUI
 
 struct PostureView: View {
     @Bindable var monitor: PostureMonitor
+    @State private var notificationsDenied = false
 
     private enum Status { case paused, uncalibrated, upright, slouching }
 
@@ -24,6 +25,7 @@ struct PostureView: View {
     var body: some View {
         VStack(spacing: 14) {
             hero
+            if notificationsDenied { notificationsWarning }
             calibrateButton
             sensitivity
             stats
@@ -38,6 +40,22 @@ struct PostureView: View {
         }
         .padding(16)
         .frame(width: 260)
+        // Panel her açıldığında yeniden bakılır; kullanıcı Ayarlar'dan açıp dönebilir.
+        .task { notificationsDenied = await Notifier.isDenied() }
+    }
+
+    private var notificationsWarning: some View {
+        HStack {
+            Label("Bildirimler kapalı", systemImage: "bell.slash.fill")
+                .foregroundStyle(.orange)
+            Spacer()
+            Button("Ayarları aç") { Notifier.openSettings() }
+                .controlSize(.small)
+        }
+        .font(.caption.weight(.medium))
+        .padding(8)
+        .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+        .help("Kambur uyarısı bildirimle gelir; izin kapalıyken görünmez.")
     }
 
     private var hero: some View {
