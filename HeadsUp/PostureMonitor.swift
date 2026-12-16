@@ -13,6 +13,8 @@ final class PostureMonitor {
     static let alertDelay: TimeInterval = 30
     /// Örnekler arası bundan uzun boşluk sayılmaz (AirPods çıkarıldı, Mac uyudu).
     static let maxGap: TimeInterval = 3
+    /// Sınır çevresindeki titreme sayacı sıfırlamasın: ancak bu kadar dik kalınca sıfırlanır.
+    static let uprightGrace: TimeInterval = 5
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored var onAlert: () -> Void = {}
@@ -28,6 +30,7 @@ final class PostureMonitor {
     private(set) var isConnected = false
     private var lastSample: Date?
     private var slouchStart: Date?
+    private var uprightSince: Date?
     private var alerted = false
 
     init(defaults: UserDefaults = .standard) {
@@ -52,7 +55,13 @@ final class PostureMonitor {
         }
         pitch = newPitch
         lastSample = now
-        guard isSlouching else { slouchStart = nil; alerted = false; return }
+        guard isSlouching else {
+            let since = uprightSince ?? now
+            uprightSince = since
+            if now.timeIntervalSince(since) >= Self.uprightGrace { slouchStart = nil; alerted = false }
+            return
+        }
+        uprightSince = nil
         let start = slouchStart ?? now
         slouchStart = start
         if !alerted, now.timeIntervalSince(start) >= Self.alertDelay {
@@ -67,6 +76,7 @@ final class PostureMonitor {
         pitch = nil
         lastSample = nil
         slouchStart = nil
+        uprightSince = nil
         alerted = false
     }
 

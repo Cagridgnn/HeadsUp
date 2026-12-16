@@ -48,10 +48,18 @@ struct PostureMonitorTests {
         var alerts = 0
         m.onAlert = { alerts += 1 }
         feed(m, pitch: -20, from: 1, to: 25)
-        m.record(pitch: 0, at: t0 + 26)
-        feed(m, pitch: -20, from: 27, to: 50)
+        feed(m, pitch: 0, from: 26, to: 31)           // 5 s dik
+        feed(m, pitch: -20, from: 32, to: 55)
         #expect(alerts == 0)
-        feed(m, pitch: -20, from: 51, to: 57)
+        feed(m, pitch: -20, from: 56, to: 62)
+        #expect(alerts == 1)
+    }
+
+    @Test func briefFlickerAtTheLimitDoesNotResetTheTimer() {
+        let m = makeMonitor()
+        var alerts = 0
+        m.onAlert = { alerts += 1 }
+        for s in 1...35 { m.record(pitch: s % 4 == 0 ? -9 : -11, at: t0 + TimeInterval(s)) }
         #expect(alerts == 1)
     }
 
