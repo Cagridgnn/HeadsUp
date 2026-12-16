@@ -1,0 +1,90 @@
+import Foundation
+import Testing
+@testable import HeadsUp
+
+// Sabit, boşaltılan bir ayar alanı: gerçek ayarlar etkilenmez. Alan paylaşıldığı için testler sırayla koşar.
+@MainActor @Suite(.serialized)
+struct PostureMonitorTests {
+    let t0 = Date(timeIntervalSinceReferenceDate: 0)
+    let defaults: UserDefaults
+
+    init() {
+        defaults = UserDefaults(suiteName: "HeadsUpTests.Monitor")!
+        defaults.removePersistentDomain(forName: "HeadsUpTests.Monitor")
+    }
+
+    /// Tabanı 0° olan, bağlı bir monitör.
+    func makeMonitor() -> PostureMonitor {
+        let m = PostureMonitor(defaults: defaults)
+        m.setConnected(true)
+        m.record(pitch: 0, at: t0)
+        m.calibrate()
+        return m
+    }
+
+    /// `from`..`to` arasında saniyede bir örnek.
+    func feed(_ m: PostureMonitor, pitch: Double, from: Int, to: Int) {
+        for s in from...to { m.record(pitch: pitch, at: t0 + TimeInterval(s)) }
+    }
+
+    @Test func smallDipIsNotSlouching() {
+        let m = makeMonitor()
+        m.record(pitch: -10, at: t0 + 1)
+        #expect(!m.isSlouching)
+    }
+
+    @Test func alertsOnceAfter30sOfSlouching() {
+        let m = makeMonitor()
+        var alerts = 0
+        m.onAlert = { alerts += 1 }
+        feed(m, pitch: -20, from: 1, to: 30)
+        #expect(alerts == 0)
+        feed(m, pitch: -20, from: 31, to: 90)
+        #expect(alerts == 1)
+    }
+
+    @Test func sittingUpResetsTheAlertTimer() {
+        let m = makeMonitor()
+        var alerts = 0
+        m.onAlert = { alerts += 1 }
+        feed(m, pitch: -20, from: 1, to: 25)
+        m.record(pitch: 0, at: t0 + 26)
+        feed(m, pitch: -20, from: 27, to: 50)
+        #expect(alerts == 0)
+        feed(m, pitch: -20, from: 51, to: 57)
+        #expect(alerts == 1)
+    }
+
+    @Test func slouchTimeIsLoggedAndGapsAreSkipped() {
+        let m = makeMonitor()
+        feed(m, pitch: -20, from: 1, to: 61)          // 60 s kambur
+        m.record(pitch: -20, at: t0 + 600)            // uzun boşluk sayılmaz
+        #expect(m.slouchMinutes(on: t0) == 1)
+        #expect(PostureMonitor(defaults: defaults).slouchMinutes(on: t0) == 1)
+    }
+
+    @Test func disconnectPausesTracking() {
+        let m = makeMonitor()
+        var alerts = 0
+        m.onAlert = { alerts += 1 }
+        feed(m, pitch: -20, from: 1, to: 20)
+        m.setConnected(false)
+        #expect(m.pitch == nil && !m.isSlouching)
+        m.setConnected(true)
+        feed(m, pitch: -20, from: 40, to: 60)
+        #expect(alerts == 0)
+    }
+
+    @Test func baselinePersists() {
+        let m = makeMonitor()
+        m.record(pitch: 5, at: t0 + 1)
+        m.calibrate()
+        #expect(PostureMonitor(defaults: defaults).baseline == 5)
+    }
+
+    @Test func recentDaysEndsToday() {
+        let days = makeMonitor().recentDays(7, endingAt: t0)
+        #expect(days.count == 7)
+        #expect(Calendar.current.isDate(days.last!.date, inSameDayAs: t0))
+    }
+}

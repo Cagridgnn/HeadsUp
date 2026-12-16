@@ -1,0 +1,93 @@
+import Foundation
+import Observation
+
+/// Duruş durum makinesi. AirPods'tan gelen pitch (derece) ile kalibre edilmiş taban değeri karşılaştırır.
+/// `now` parametreleri testte zamanı sürmek için.
+@MainActor @Observable
+final class PostureMonitor {
+    private enum Key {
+        static let baseline = "baselinePitch", threshold = "thresholdDegrees", log = "slouchLog"
+    }
+
+    /// Bu kadar süre kesintisiz kambur kalınca uyarı.
+    static let alertDelay: TimeInterval = 30
+    /// Örnekler arası bundan uzun boşluk sayılmaz (AirPods çıkarıldı, Mac uyudu).
+    static let maxGap: TimeInterval = 3
+
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored var onAlert: () -> Void = {}
+
+    /// "Bu doğru duruşum" anındaki pitch. nil = henüz kalibre edilmedi.
+    var baseline: Double? { didSet { defaults.set(baseline, forKey: Key.baseline) } }
+    /// Tabanın kaç derece altı kambur sayılır.
+    var threshold: Double { didSet { defaults.set(threshold, forKey: Key.threshold) } }
+    /// "yyyy-MM-dd" → o gün kambur geçen saniye.
+    private(set) var slouchLog: [String: TimeInterval] { didSet { defaults.set(slouchLog, forKey: Key.log) } }
+
+    private(set) var pitch: Double?          // nil = veri yok (AirPods takılı değil)
+    private(set) var isConnected = false
+    private var lastSample: Date?
+    private var slouchStart: Date?
+    private var alerted = false
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        baseline = defaults.object(forKey: Key.baseline) as? Double
+        threshold = defaults.object(forKey: Key.threshold) as? Double ?? 15
+        slouchLog = defaults.dictionary(forKey: Key.log) as? [String: TimeInterval] ?? [:]
+    }
+
+    var isSlouching: Bool {
+        guard let baseline, let pitch else { return false }
+        return baseline - pitch > threshold
+    }
+
+    func calibrate() { if let pitch { baseline = pitch } }
+
+    func record(pitch newPitch: Double, at now: Date = .now) {
+        // Önceki örnekten bu yana geçen süre, önceki duruma aittir.
+        if isSlouching, let lastSample {
+            let gap = now.timeIntervalSince(lastSample)
+            if gap > 0, gap <= Self.maxGap { slouchLog[Self.dayKey(now), default: 0] += gap }
+        }
+        pitch = newPitch
+        lastSample = now
+        guard isSlouching else { slouchStart = nil; alerted = false; return }
+        let start = slouchStart ?? now
+        slouchStart = start
+        if !alerted, now.timeIntervalSince(start) >= Self.alertDelay {
+            alerted = true
+            onAlert()
+        }
+    }
+
+    func setConnected(_ connected: Bool) {
+        isConnected = connected
+        guard !connected else { return }
+        pitch = nil
+        lastSample = nil
+        slouchStart = nil
+        alerted = false
+    }
+
+    func slouchMinutes(on date: Date) -> Double {
+        (slouchLog[Self.dayKey(date)] ?? 0) / 60
+    }
+
+    func recentDays(_ count: Int, endingAt date: Date) -> [(date: Date, minutes: Double)] {
+        let today = Calendar.current.startOfDay(for: date)
+        return (0..<count).reversed().map { offset in
+            let day = Calendar.current.date(byAdding: .day, value: -offset, to: today)!
+            return (day, slouchMinutes(on: day))
+        }
+    }
+
+    private static let formatter: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
+
+    static func dayKey(_ date: Date) -> String { formatter.string(from: date) }
+}

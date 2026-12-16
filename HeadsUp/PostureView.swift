@@ -1,0 +1,118 @@
+import Charts
+import SwiftUI
+
+struct PostureView: View {
+    let monitor: PostureMonitor
+
+    private enum Status { case paused, uncalibrated, upright, slouching }
+
+    private var status: Status {
+        if monitor.pitch == nil { return .paused }
+        if monitor.baseline == nil { return .uncalibrated }
+        return monitor.isSlouching ? .slouching : .upright
+    }
+
+    /// Menü çubuğu ikonuyla aynı renkler.
+    private var tint: Color {
+        switch status {
+        case .paused, .uncalibrated: .secondary
+        case .upright: .green
+        case .slouching: .orange
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            hero
+            calibrateButton
+            stats
+            Divider()
+            HStack {
+                Spacer()
+                Button { NSApplication.shared.terminate(nil) } label: { Label("Çıkış", systemImage: "power") }
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            .font(.callout)
+        }
+        .padding(16)
+        .frame(width: 260)
+    }
+
+    private var hero: some View {
+        let (symbol, title, detail): (String, String, String) = switch status {
+        case .paused: ("airpods", "Duraklatıldı", "AirPods'u tak, takip kendiliğinden başlar.")
+        case .uncalibrated: ("figure.stand", "Kalibre et", "Dik otur ve aşağıdaki butona bas.")
+        case .upright: ("figure.stand", "Dik", offsetText)
+        case .slouching: ("figure.stand", "Kambur", offsetText)
+        }
+        return VStack(spacing: 8) {
+            Image(systemName: symbol)
+                .font(.system(size: 34, weight: .medium))
+                .foregroundStyle(status == .paused || status == .uncalibrated ? Color.secondary : .white)
+                .frame(width: 76, height: 76)
+                .background(
+                    status == .paused || status == .uncalibrated ? Color.primary.opacity(0.08) : tint,
+                    in: Circle()
+                )
+                .contentTransition(.symbolEffect(.replace))
+            Text(title).font(.title3.weight(.semibold))
+            Text(detail)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.primary.opacity(0.75))
+                .multilineTextAlignment(.center)
+                .monospacedDigit()
+        }
+        .animation(.easeOut(duration: 0.2), value: status)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Tabana göre baş açısı; eşik de gösterilir ki neden uyarı geldiği anlaşılsın.
+    private var offsetText: String {
+        guard let pitch = monitor.pitch, let baseline = monitor.baseline else { return "" }
+        let drop = Int((baseline - pitch).rounded())
+        let where_ = drop > 0 ? "\(drop)° aşağıda" : drop < 0 ? "\(-drop)° yukarıda" : "tam hizada"
+        return "Başın \(where_) · sınır \(Int(monitor.threshold))°"
+    }
+
+    private var calibrateButton: some View {
+        Button { monitor.calibrate() } label: {
+            Label("Bu doğru duruşum", systemImage: "scope")
+                .frame(maxWidth: .infinity)
+        }
+        .controlSize(.large)
+        .buttonStyle(.borderedProminent)
+        .tint(status == .uncalibrated ? .accentColor : .secondary)
+        .disabled(monitor.pitch == nil)
+        .help("Dik otururken bas; bu açı taban olur.")
+    }
+
+    private var stats: some View {
+        let now = Date.now
+        let days = monitor.recentDays(7, endingAt: now)
+        let top = max(10, days.map(\.minutes).max() ?? 0)
+        return VStack(spacing: 6) {
+            Chart(days, id: \.date) { day in
+                // Silik zemin: kambur olmayan günlerde de grafik boş görünmesin.
+                BarMark(x: .value("Gün", day.date, unit: .day), yStart: .value("Zemin", 0), yEnd: .value("Zemin", top))
+                    .foregroundStyle(Color.primary.opacity(0.08))
+                    .cornerRadius(3)
+                BarMark(x: .value("Gün", day.date, unit: .day), yStart: .value("Dakika", 0), yEnd: .value("Dakika", day.minutes))
+                    .foregroundStyle(Calendar.current.isDate(day.date, inSameDayAs: now) ? .orange : .orange.opacity(0.4))
+                    .cornerRadius(3)
+            }
+            .chartYScale(domain: 0...top)
+            .chartYAxis(.hidden)
+            .chartXAxis {
+                AxisMarks(values: .stride(by: .day)) {
+                    AxisValueLabel(format: .dateTime.weekday(.abbreviated), centered: true)
+                }
+            }
+            .frame(height: 64)
+            .accessibilityLabel("Son 7 günün kambur dakikaları")
+            Label("Bugün \(Int(monitor.slouchMinutes(on: now))) dakika kambur", systemImage: "figure.fall")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
