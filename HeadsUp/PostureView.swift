@@ -73,10 +73,10 @@ struct PostureView: View {
 
     private var hero: some View {
         let (symbol, title, detail): (String, String, String) = switch status {
-        case .paused: ("airpods", "Duraklatıldı", "AirPods'u tak, takip kendiliğinden başlar.")
-        case .uncalibrated: ("figure.stand", "Kalibre et", "Dik otur ve aşağıdaki butona bas.")
-        case .upright: ("figure.stand", "Dik", offsetText)
-        case .slouching: ("figure.stand", "Kambur", offsetText)
+        case .paused: ("airpods", String(localized: "Duraklatıldı"), String(localized: "AirPods'u tak, takip kendiliğinden başlar."))
+        case .uncalibrated: ("figure.stand", String(localized: "Kalibre et"), String(localized: "Dik otur ve aşağıdaki butona bas."))
+        case .upright: ("figure.stand", String(localized: "Dik"), offsetText)
+        case .slouching: ("figure.stand", String(localized: "Kambur"), offsetText)
         }
         return VStack(spacing: 8) {
             Image(systemName: symbol)
@@ -103,8 +103,9 @@ struct PostureView: View {
     private var offsetText: String {
         guard let pitch = monitor.pitch, let baseline = monitor.baseline else { return "" }
         let drop = Int((baseline - pitch).rounded())
-        let where_ = drop > 0 ? "\(drop)° aşağıda" : drop < 0 ? "\(-drop)° yukarıda" : "tam hizada"
-        return "Başın \(where_) · sınır \(Int(monitor.threshold))°"
+        let where_ = drop > 0 ? String(localized: "\(drop)° aşağıda")
+            : drop < 0 ? String(localized: "\(-drop)° yukarıda") : String(localized: "tam hizada")
+        return String(localized: "Başın \(where_) · sınır \(Int(monitor.threshold))°")
     }
 
     private var calibrateButton: some View {

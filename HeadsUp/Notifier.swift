@@ -20,8 +20,8 @@ enum Notifier {
 
     static func slouchAlert() {
         let content = UNMutableNotificationContent()
-        content.title = "Dik otur"
-        content.body = "20 saniyedir kamburdasın. Başını kaldır, omuzları geri al."
+        content.title = String(localized: "Dik otur")
+        content.body = String(localized: "20 saniyedir kamburdasın. Başını kaldır, omuzları geri al.")
         content.sound = .default
         center.add(UNNotificationRequest(identifier: "slouch", content: content, trigger: nil))
     }

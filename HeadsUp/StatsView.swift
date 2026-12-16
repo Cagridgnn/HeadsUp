@@ -32,7 +32,7 @@ struct StatsView: View {
         let hoursMissing = range == .day && total - bars.reduce(0) { $0 + $1.minutes } >= 1
         VStack(alignment: .leading, spacing: 16) {
             Picker("Aralık", selection: $range) {
-                ForEach(Range.allCases, id: \.self) { Text($0.rawValue) }
+                ForEach(Range.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -54,7 +54,7 @@ struct StatsView: View {
             }
             .chartXAxis { xAxis }
             .frame(height: 220)
-            .accessibilityLabel(range == .day ? "Saatlere göre kambur dakikalar" : "Günlere göre kambur dakikalar")
+            .accessibilityLabel(range == .day ? String(localized: "Saatlere göre kambur dakikalar") : String(localized: "Günlere göre kambur dakikalar"))
 
             if hoursMissing {
                 Label("Saat dağılımı bu sürümle tutulmaya başladı; bu günün bir kısmı sadece toplamda var.",
@@ -63,7 +63,7 @@ struct StatsView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Text(selectionText(bars: bars) ?? "Bir çubuğun üstüne gel, ayrıntısı burada görünür.")
+            Text(selectionText(bars: bars) ?? String(localized: "Bir çubuğun üstüne gel, ayrıntısı burada görünür."))
                 .font(.callout)
                 .foregroundStyle(selected == nil ? .secondary : .primary)
                 .monospacedDigit()
@@ -101,28 +101,30 @@ struct StatsView: View {
 
     private var title: String {
         switch range {
-        case .day: isToday ? "Bugün" : day.formatted(.dateTime.weekday(.wide).day().month(.wide))
-        case .week: "Son 7 gün"
-        case .month: "Son 30 gün"
+        case .day: isToday ? String(localized: "Bugün") : day.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        case .week: String(localized: "Son 7 gün")
+        case .month: String(localized: "Son 30 gün")
         }
     }
 
     private func summary(total: Double, bars: [(date: Date, minutes: Double)]) -> String {
-        let totalText = "Toplam \(Int(total.rounded())) dk kambur"
+        let totalText = String(localized: "Toplam \(Int(total.rounded())) dk kambur")
         if range == .day {
             guard let worst = bars.max(by: { $0.minutes < $1.minutes }), worst.minutes >= 1 else { return totalText }
-            return "\(totalText) · en kötü saat \(hourRange(worst.date))"
+            return String(localized: "\(totalText) · en kötü saat \(hourRange(worst.date))")
         }
-        return "\(totalText) · günde ortalama \(Int((total / Double(bars.count)).rounded())) dk"
+        return String(localized: "\(totalText) · günde ortalama \(Int((total / Double(bars.count)).rounded())) dk")
     }
 
     private func selectionText(bars: [(date: Date, minutes: Double)]) -> String? {
         guard let selected, let bar = bars.first(where: { isSelected($0.date, selected) }) else { return nil }
         // Bir dakikanın altı "0 dk" görünüp yanıltmasın.
-        let amount = bar.minutes > 0 && bar.minutes < 1 ? "\(Int((bar.minutes * 60).rounded())) sn" : "\(Int(bar.minutes.rounded())) dk"
+        let amount = bar.minutes > 0 && bar.minutes < 1
+            ? String(localized: "\(Int((bar.minutes * 60).rounded())) sn")
+            : String(localized: "\(Int(bar.minutes.rounded())) dk")
         return range == .day
-            ? "\(hourRange(bar.date)) arası · \(amount) kambur"
-            : "\(bar.date.formatted(.dateTime.weekday(.wide).day().month(.wide))) · \(amount) kambur"
+            ? String(localized: "\(hourRange(bar.date)) arası · \(amount) kambur")
+            : String(localized: "\(bar.date.formatted(.dateTime.weekday(.wide).day().month(.wide))) · \(amount) kambur")
     }
 
     private func isSelected(_ date: Date) -> Bool {

@@ -10,7 +10,7 @@ A macOS menu bar app that warns you when you slouch, using AirPods head tracking
 
 The screenshots use sample data.
 
-The interface is in Turkish.
+The interface is in English and Turkish and follows your Mac's language. To pick one for HeadsUp only, use System Settings → General → Language & Region → Applications.
 
 ## Features
 
