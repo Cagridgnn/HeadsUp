@@ -1,3 +1,13 @@
+## v0.2.0
+
+- New stats window: slouching minutes per hour for any day, and per day for the last week or month. Hover a bar for details. Hourly data starts with this version.
+- No warning when you stand up with your AirPods in. HeadsUp warns only if you used the Mac after you started slouching, and counts you as away after 60 seconds without keyboard or mouse input.
+- A short wobble around the limit no longer restarts the 20-second timer. Sitting up for 5 seconds does.
+- The default limit is now 10°, adjustable from 4° to 25°.
+- Warns after 20 seconds instead of 30.
+- The menu shows a warning when notifications are turned off.
+- Daily bars in the menu fill at 30 minutes.
+
 ## v0.1.0
 
 First release.

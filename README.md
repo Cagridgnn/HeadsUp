@@ -12,6 +12,8 @@ The interface is in Turkish.
 - A notification when your head stays more than the limit below that baseline for 20 seconds. The default limit is 10°, and a slider sets it from 4° to 25°.
 - The menu bar icon is green when you sit upright and orange when you slouch.
 - Minutes spent slouching today, plus a chart of the last 7 days.
+- A stats window with slouching minutes per hour for any day, and per day for the last week or month.
+- No warnings when you stand up: HeadsUp only counts slouching while you use the Mac.
 - Tracking pauses when you take the AirPods out or they disconnect.
 
 HeadsUp only sees how far your head tilts, not your back. If you slouch while your eyes stay on the screen, your head moves only a little, so lower the limit if warnings come too late.
