@@ -250,6 +250,7 @@
 				DEVELOPMENT_TEAM = 9MQKV6XDB4;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSMotionUsageDescription = "Duruşunu takip etmek için AirPods baş hareketini kullanır.";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -272,6 +273,7 @@
 				DEVELOPMENT_TEAM = 9MQKV6XDB4;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSMotionUsageDescription = "Duruşunu takip etmek için AirPods baş hareketini kullanır.";
 				LD_RUNPATH_SEARCH_PATHS = (
