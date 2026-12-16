@@ -1,3 +1,4 @@
+import CoreGraphics
 import CoreMotion
 
 /// AirPods baş hareketini dinler, saniyede bir pitch'i monitöre iletir.
@@ -25,7 +26,8 @@ final class HeadTracker: NSObject, CMHeadphoneMotionManagerDelegate {
         let now = Date()
         guard now.timeIntervalSince(lastForward) >= 1 else { return }
         lastForward = now
-        monitor.record(pitch: pitch, at: now)
+        let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
+        monitor.record(pitch: pitch, at: now, idle: idle)
     }
 
     nonisolated func headphoneMotionManagerDidConnect(_ manager: CMHeadphoneMotionManager) {

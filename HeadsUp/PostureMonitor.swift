@@ -15,6 +15,8 @@ final class PostureMonitor {
     static let maxGap: TimeInterval = 3
     /// Sınır çevresindeki titreme sayacı sıfırlamasın: ancak bu kadar dik kalınca sıfırlanır.
     static let uprightGrace: TimeInterval = 5
+    /// Klavye/fare bundan uzun süredir boştaysa kullanıcı Mac başında sayılmaz (ayağa kalktı, uzaklaştı).
+    static let awayAfterIdle: TimeInterval = 10
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored var onAlert: () -> Void = {}
@@ -47,9 +49,11 @@ final class PostureMonitor {
 
     func calibrate() { if let pitch { baseline = pitch } }
 
-    func record(pitch newPitch: Double, at now: Date = .now) {
-        // Önceki örnekten bu yana geçen süre, önceki duruma aittir.
-        if isSlouching, let lastSample {
+    /// `idle`: son klavye/fare hareketinden bu yana geçen süre.
+    func record(pitch newPitch: Double, at now: Date = .now, idle: TimeInterval = 0) {
+        let atMac = idle < Self.awayAfterIdle
+        // Önceki örnekten bu yana geçen süre, önceki duruma aittir. Mac başında değilken sayılmaz.
+        if atMac, isSlouching, let lastSample {
             let gap = now.timeIntervalSince(lastSample)
             if gap > 0, gap <= Self.maxGap { slouchLog[Self.dayKey(now), default: 0] += gap }
         }
@@ -64,7 +68,8 @@ final class PostureMonitor {
         uprightSince = nil
         let start = slouchStart ?? now
         slouchStart = start
-        if !alerted, now.timeIntervalSince(start) >= Self.alertDelay {
+        // Ayaktayken uyarma; süre dolduysa kullanıcı Mac'e dönüp hâlâ kamburken uyar.
+        if !alerted, atMac, now.timeIntervalSince(start) >= Self.alertDelay {
             alerted = true
             onAlert()
         }
