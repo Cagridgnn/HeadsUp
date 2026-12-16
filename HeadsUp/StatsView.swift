@@ -118,10 +118,11 @@ struct StatsView: View {
 
     private func selectionText(bars: [(date: Date, minutes: Double)]) -> String? {
         guard let selected, let bar = bars.first(where: { isSelected($0.date, selected) }) else { return nil }
-        let minutes = Int(bar.minutes.rounded())
+        // Bir dakikanın altı "0 dk" görünüp yanıltmasın.
+        let amount = bar.minutes > 0 && bar.minutes < 1 ? "\(Int((bar.minutes * 60).rounded())) sn" : "\(Int(bar.minutes.rounded())) dk"
         return range == .day
-            ? "\(hourRange(bar.date)) arası · \(minutes) dk kambur"
-            : "\(bar.date.formatted(.dateTime.weekday(.wide).day().month(.wide))) · \(minutes) dk kambur"
+            ? "\(hourRange(bar.date)) arası · \(amount) kambur"
+            : "\(bar.date.formatted(.dateTime.weekday(.wide).day().month(.wide))) · \(amount) kambur"
     }
 
     private func isSelected(_ date: Date) -> Bool {
