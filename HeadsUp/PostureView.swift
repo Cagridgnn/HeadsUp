@@ -125,14 +125,14 @@ struct PostureView: View {
     private var stats: some View {
         let now = Date.now
         let days = monitor.recentDays(7, endingAt: now)
-        let top = max(10, days.map(\.minutes).max() ?? 0)
+        let top = 30.0  // çubuk 30 dakikada dolar; fazlası taşmaz
         return VStack(spacing: 6) {
             Chart(days, id: \.date) { day in
                 // Silik zemin: kambur olmayan günlerde de grafik boş görünmesin.
                 BarMark(x: .value("Gün", day.date, unit: .day), yStart: .value("Zemin", 0), yEnd: .value("Zemin", top))
                     .foregroundStyle(Color.primary.opacity(0.08))
                     .cornerRadius(3)
-                BarMark(x: .value("Gün", day.date, unit: .day), yStart: .value("Dakika", 0), yEnd: .value("Dakika", day.minutes))
+                BarMark(x: .value("Gün", day.date, unit: .day), yStart: .value("Dakika", 0), yEnd: .value("Dakika", min(day.minutes, top)))
                     .foregroundStyle(Calendar.current.isDate(day.date, inSameDayAs: now) ? .orange : .orange.opacity(0.4))
                     .cornerRadius(3)
             }
