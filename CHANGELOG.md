@@ -1,3 +1,7 @@
+## v0.3.0
+
+- English interface. HeadsUp follows your Mac's language (English or Turkish); pick one for HeadsUp only in System Settings → General → Language & Region → Applications.
+
 ## v0.2.1
 
 - New "Mac açılınca başlat" switch in the menu, so HeadsUp opens automatically when you log in.
