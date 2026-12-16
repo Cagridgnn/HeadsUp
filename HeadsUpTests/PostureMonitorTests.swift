@@ -33,13 +33,13 @@ struct PostureMonitorTests {
         #expect(!m.isSlouching)
     }
 
-    @Test func alertsOnceAfter30sOfSlouching() {
+    @Test func alertsOnceAfter20sOfSlouching() {
         let m = makeMonitor()
         var alerts = 0
         m.onAlert = { alerts += 1 }
-        feed(m, pitch: -20, from: 1, to: 30)
+        feed(m, pitch: -20, from: 1, to: 20)
         #expect(alerts == 0)
-        feed(m, pitch: -20, from: 31, to: 90)
+        feed(m, pitch: -20, from: 21, to: 90)
         #expect(alerts == 1)
     }
 
@@ -47,11 +47,11 @@ struct PostureMonitorTests {
         let m = makeMonitor()
         var alerts = 0
         m.onAlert = { alerts += 1 }
-        feed(m, pitch: -20, from: 1, to: 25)
-        feed(m, pitch: 0, from: 26, to: 31)           // 5 s dik
-        feed(m, pitch: -20, from: 32, to: 55)
+        feed(m, pitch: -20, from: 1, to: 15)
+        feed(m, pitch: 0, from: 16, to: 21)           // 5 s dik
+        feed(m, pitch: -20, from: 22, to: 40)
         #expect(alerts == 0)
-        feed(m, pitch: -20, from: 56, to: 62)
+        feed(m, pitch: -20, from: 41, to: 45)
         #expect(alerts == 1)
     }
 
@@ -75,11 +75,11 @@ struct PostureMonitorTests {
         let m = makeMonitor()
         var alerts = 0
         m.onAlert = { alerts += 1 }
-        feed(m, pitch: -20, from: 1, to: 20)
+        feed(m, pitch: -20, from: 1, to: 15)
         m.setConnected(false)
         #expect(m.pitch == nil && !m.isSlouching)
         m.setConnected(true)
-        feed(m, pitch: -20, from: 40, to: 60)
+        feed(m, pitch: -20, from: 40, to: 55)
         #expect(alerts == 0)
     }
 

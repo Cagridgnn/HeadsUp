@@ -10,7 +10,7 @@ final class PostureMonitor {
     }
 
     /// Bu kadar süre kesintisiz kambur kalınca uyarı.
-    static let alertDelay: TimeInterval = 30
+    static let alertDelay: TimeInterval = 20
     /// Örnekler arası bundan uzun boşluk sayılmaz (AirPods çıkarıldı, Mac uyudu).
     static let maxGap: TimeInterval = 3
     /// Sınır çevresindeki titreme sayacı sıfırlamasın: ancak bu kadar dik kalınca sıfırlanır.
