@@ -1,5 +1,9 @@
 name: CI
-on: [push, pull_request]
+# Tag push'larında çalışmasın: aynı commit main'de zaten test ediliyor, release işiyle macOS sırası paylaşılıyor.
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   test:
     runs-on: macos-26
