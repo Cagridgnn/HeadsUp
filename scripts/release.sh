@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.."
 # Yanlış sürüm çıkmasın diye önce kontroller.
 [[ -z "$(git status --porcelain)" ]] || { echo "Kaydedilmemiş değişiklik var."; exit 1; }
 [[ "$(git branch --show-current)" == main ]] || { echo "main dalında değilsin."; exit 1; }
-! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || { echo "$TAG zaten var."; exit 1; }
+[[ -n "${DRY_RUN:-}" ]] || ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || { echo "$TAG zaten var."; exit 1; }
 grep -q "MARKETING_VERSION = $VERSION;" "$APP_NAME.xcodeproj/project.pbxproj" || { echo "Projedeki sürüm $VERSION değil."; exit 1; }
 NOTES=$(awk -v tag="## $TAG" '$0 == tag {f=1; next} /^## / {f=0} f' CHANGELOG.md)
 [[ -n "$NOTES" ]] || { echo "CHANGELOG.md'de '## $TAG' bölümü yok."; exit 1; }
