@@ -28,7 +28,7 @@ HeadsUp only sees how far your head tilts, not your back. If you slouch while yo
 ## Install
 
 1. Download the latest `HeadsUp` zip from [Releases](https://github.com/Cagridgnn/HeadsUp/releases), unzip it and move `HeadsUp.app` to `Applications`.
-2. Open it. The app is not notarized, so macOS blocks the first launch. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to HeadsUp.
+2. Open it. The app is signed and notarized by Apple, so it opens without a security warning.
 3. Put in your AirPods, then allow motion access and notifications when asked.
 
 Runs on Apple Silicon and Intel.
