@@ -1,0 +1,22 @@
+{
+  "sourceLanguage": "tr",
+  "strings": {
+    "NSMotionUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HeadsUp uses the head movement from your AirPods to tell when you slouch."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duruşunu takip etmek için AirPods baş hareketini kullanır."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
