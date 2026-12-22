@@ -1,3 +1,8 @@
+## v1.0.0
+
+- The motion access prompt now follows your Mac's language.
+- Same features as the Mac App Store version, which is waiting for Apple's review.
+
 ## v0.3.0
 
 - English interface. HeadsUp follows your Mac's language (English or Turkish); pick one for HeadsUp only in System Settings → General → Language & Region → Applications.

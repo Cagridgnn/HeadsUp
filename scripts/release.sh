@@ -23,9 +23,11 @@ APP="$OUT/Build/Products/Release/$APP_NAME.app"
 ZIP="$OUT/$APP_NAME-$TAG.zip"
 
 echo "→ Derleniyor ve imzalanıyor"
+# Sandbox sadece App Store'da: açılırsa macOS verileri ayrı klasöre alır, GitHub kullanıcılarının kaydı sıfırlanır.
 xcodebuild build -quiet -scheme "$APP_NAME" -configuration Release -destination 'platform=macOS' \
   -derivedDataPath "$OUT" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Developer ID Application" \
   DEVELOPMENT_TEAM=$TEAM_ID PROVISIONING_PROFILE_SPECIFIER= \
+  ENABLE_APP_SANDBOX=NO \
   CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO OTHER_CODE_SIGN_FLAGS=--timestamp
 
 echo "→ Apple'a gönderiliyor (birkaç dakika sürebilir)"
