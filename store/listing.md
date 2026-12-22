@@ -1,6 +1,6 @@
 # HeadsUp: Mac App Store listing
 
-Category: Health & Fitness (secondary: Productivity) · Price: Free · Age rating: 4+
+Category: Health & Fitness (secondary: Productivity) · Price: Free · Age rating: 9+ (health or wellness topics)
 Privacy: Data Not Collected
 Privacy Policy URL: https://cagridgnn.github.io/HeadsUp/privacy
 Support URL: https://github.com/Cagridgnn/HeadsUp/issues
