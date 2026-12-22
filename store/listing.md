@@ -50,3 +50,16 @@ Masa başında değilken seni rahatsız etmez. HeadsUp kamburluğu sadece Mac'in
 • Her şey Mac'inde kalır: hesap yok, izleme yok, internet bağlantısı yok
 
 Baş takibini destekleyen AirPods gerekir: AirPods (3. nesil ve sonrası), AirPods Pro veya AirPods Max.
+
+## App Review notes
+
+HeadsUp is a menu bar app: after launch, look for its icon in the menu bar. It has no Dock icon and no account.
+
+It needs AirPods with head tracking (AirPods 3 or later, AirPods Pro, AirPods Max) connected to the Mac and in your ears. Without them the menu shows "Paused".
+
+To test:
+1. Put in the AirPods, open HeadsUp and allow motion access and notifications.
+2. Sit up straight, click the menu bar icon, then "This is my good posture".
+3. Tilt your head down more than 10 degrees, press any key or move the mouse, and hold for 20 seconds. The icon turns orange and a "Sit up straight" notification appears.
+
+HeadsUp reads only the number of seconds since the last keyboard or mouse input, to avoid warnings when you leave the desk. It does not read what is typed.
